@@ -3,17 +3,12 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Crown, KeyRound } from 'lucide-react';
-import { type PlanTier } from '@/lib/plans/features';
+import { type PlanTier, PLAN_PRICES } from '@/lib/plans/features';
 import { CATALOG_PLANS, BYOK_UNLIMITED_LABEL, planFeatureList } from '@/lib/plans/catalog';
-import { PLAN_PRICES } from '@/lib/plans/features';
-import {
-    ByokValueStrip,
-    CollapsibleComparison,
-    PLAN_ICONS,
-    PlanCards,
-    PricingTrustRow,
-    useCheckout,
-} from '@/components/plans/PricingKit';
+import { PLAN_ICONS } from '@/components/plans/PricingKit';
+import { SUITE_PRO_OFFER } from '@/lib/suite-offer';
+import { SuiteBundleStrip, SuiteOfferCards } from '@/components/plans/SuiteOfferCards';
+import { SuiteLicenseActivator } from '@/components/plans/SuiteLicenseActivator';
 
 interface Plan {
     id: PlanTier;
@@ -28,7 +23,6 @@ interface Plan {
 // Re-exported for existing callers (BillingPage etc.).
 export { BYOK_UNLIMITED_LABEL, PLAN_PRICES, planFeatureList };
 
-/** Free / Starter $9 / Pro $29 — the only plans sold (Creator/Studio are archived). */
 export const PLANS: Plan[] = CATALOG_PLANS.map((p) => ({ ...p, icon: PLAN_ICONS[p.id] }));
 
 interface PricingModalProps {
@@ -44,12 +38,13 @@ interface PricingModalProps {
 }
 
 /**
- * Plan picker dialog: BYOK value strip → Free / Starter / Pro cards →
- * collapsible feature comparison → trust row. UpgradeModal renders this too.
+ * Unified Kingly AI Suite plan picker dialog:
+ *   - 3-app bundle breakdown (One License = InfiniBot + FlyPic + RoboVoice)
+ *   - Open Core ($0) / Suite Pro ($49/mo) / Agency ($199/mo) cards
+ *   - Direct CTA to https://cloud.infinibotos.com/pricing
+ *   - "Have a Suite License Key? Activate" input wired to /api/license
  */
 export function PricingModal({ isOpen, onClose, currentPlan = 'free', trigger, title, subtitle }: PricingModalProps) {
-    const { subscribing, error, checkout } = useCheckout();
-
     useEffect(() => {
         if (!isOpen) return;
         const prev = document.body.style.overflow;
@@ -98,35 +93,30 @@ export function PricingModal({ isOpen, onClose, currentPlan = 'free', trigger, t
                         </button>
 
                         <div className="px-5 pb-6 pt-7 sm:px-8 sm:pt-9">
-                            {/* Header — value prop first */}
                             <div className="mx-auto max-w-2xl pr-8 text-left sm:pr-0 sm:text-center">
                                 <span className="fp-chip fp-accent inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.16em]">
                                     {featureLock ? <Crown className="h-3.5 w-3.5" /> : <KeyRound className="h-3.5 w-3.5" />}
-                                    {featureLock ? 'Paid feature' : 'Bring your own keys'}
+                                    {featureLock ? 'Suite Pro feature' : SUITE_PRO_OFFER.suiteName}
                                 </span>
                                 <h2 id="pricing-modal-title" className="fp-text mt-3 text-[26px] font-extrabold leading-tight tracking-tight sm:text-[32px]">
-                                    {title || (featureLock ? 'Unlock this with a plan' : <>Your keys. <span className="fp-gradient-text">No markup.</span> Unlimited creating.</>)}
+                                    {title || (featureLock ? 'Unlock with Suite Pro' : <>One License. <span className="fp-gradient-text">All 3 Apps.</span></>)}
                                 </h2>
                                 <p className="fp-text-2 mt-2 text-sm leading-relaxed">
-                                    {subtitle || 'Every plan generates without limits on your own AI keys. Upgrade for faster, smarter ways to create — at a flat monthly price.'}
+                                    {subtitle || SUITE_PRO_OFFER.subheadline}
                                 </p>
                             </div>
 
                             <div className="mt-6">
-                                <ByokValueStrip compact />
+                                <SuiteBundleStrip compact />
                             </div>
 
                             <div className="mt-6">
-                                <PlanCards currentPlan={currentPlan} onSelect={checkout} subscribing={subscribing} compact />
+                                <SuiteOfferCards currentTier={currentPlan} compact />
                             </div>
-
-                            {error && <p role="alert" className="fp-pain mt-4 text-center text-sm">{error}</p>}
 
                             <div className="mt-6">
-                                <CollapsibleComparison currentPlan={currentPlan} />
+                                <SuiteLicenseActivator compact onActivated={() => onClose()} />
                             </div>
-
-                            <PricingTrustRow className="mt-6" />
                         </div>
                     </motion.div>
                 </motion.div>

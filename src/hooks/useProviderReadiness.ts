@@ -29,7 +29,7 @@ import { PROVIDER_SETUP_CODE } from '@/lib/byok/policy';
 import { openProviderSetup } from '@/components/byok/providerSetupBus';
 import { sortReadyFirst } from '@/lib/byok/sort-models';
 import type { PlanTier } from '@/lib/plans/features';
-import { handleDailyLimit, handleFeatureLocked, openDailyLimitUpgrade, openFeatureUpgrade } from '@/components/plans/featureUpgradeBus';
+import { handleDailyLimit, openDailyLimitUpgrade } from '@/components/plans/featureUpgradeBus';
 import { isLocalProvider, LOCAL_WORKER_REQUIRED_CODE } from '@/lib/local-provider/catalog';
 import { isLocalProvider as isOnDeviceProvider } from '@/lib/local-models/shared';
 
@@ -61,7 +61,7 @@ export interface LocalState {
   online: boolean;
   workersOnline: number;
   models: string[];
-  /** FlyPic Desktop is Pro-only; false = show "Upgrade to Pro" instead of connect steps */
+  /** Local GPU execution (`localModels`) is always Free on every plan. */
   entitled?: boolean;
 }
 
@@ -157,15 +157,14 @@ export function computeReadiness(snapshot: ReadinessState, model: ReadinessModel
   if (isOnDeviceProvider(model.provider)) {
     return { status: 'ready', provider: null, providerName: 'This computer', requiresPlan: null, local: true };
   }
-  // Local (FlyPic Desktop) models: no key — ready while the desktop advertises them.
+  // Local (FlyPic Desktop) models: Free on every plan, no key — ready while the desktop advertises them.
   if (isLocalProvider(model.provider)) {
     const online = !!model.modelId && !!snapshot.local?.models?.includes(model.modelId);
-    const locked = snapshot.loaded && snapshot.local?.entitled === false;
     return {
-      status: !snapshot.loaded || (online && !locked) ? 'ready' : 'setup-needed',
+      status: !snapshot.loaded || online ? 'ready' : 'setup-needed',
       provider: null,
       providerName: 'FlyPic Desktop',
-      requiresPlan: locked ? 'pro' : null,
+      requiresPlan: null,
       local: true,
     };
   }
@@ -231,10 +230,8 @@ export function handleProviderSetupError(
     noteFreeImageUsed(0);
     return true;
   }
-  // FlyPic Desktop is Pro-only → the upgrade modal.
-  if (data?.code === 'local_pro_required' && handleFeatureLocked(data)) return true;
-  // Local model and no FlyPic Desktop online → "open the desktop app", never a key prompt.
-  if (data?.code === LOCAL_WORKER_REQUIRED_CODE) {
+  // Local model and no FlyPic Desktop online → "open the desktop app", never a key prompt or Pro paywall.
+  if (data?.code === LOCAL_WORKER_REQUIRED_CODE || data?.code === 'local_pro_required') {
     openProviderSetup({ local: true, modelName });
     void refreshProviderReadiness();
     return true;
@@ -263,10 +260,6 @@ export function useProviderReadiness() {
       if (!model) return true;
       const readiness = computeReadiness(snapshot, model);
       if (readiness.status === 'ready') return true;
-      if (readiness.local && readiness.requiresPlan) {
-        openFeatureUpgrade({ feature: 'localModels', upgradeTo: readiness.requiresPlan });
-        return false;
-      }
       if (readiness.local) {
         openProviderSetup({ local: true, modelName: model.name ?? undefined });
         void refreshProviderReadiness();

@@ -9,7 +9,7 @@
 
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, Cpu, Crown, Download, Monitor, RefreshCw, X } from 'lucide-react';
+import { CheckCircle2, Cpu, Download, Monitor, RefreshCw, X } from 'lucide-react';
 import { useProviderReadiness } from '@/hooks/useProviderReadiness';
 import { LOCAL_BADGE, localHint } from '@/lib/local-provider/catalog';
 import { DESKTOP_DOWNLOAD_PATH, DESKTOP_VERSION } from '@/lib/desktop-release';
@@ -19,8 +19,6 @@ const RECHECK_MS = 5_000;
 export function LocalDesktopModal({ isOpen, onClose, modelName }: { isOpen: boolean; onClose: () => void; modelName?: string }) {
   const readiness = useProviderReadiness();
   const online = !!readiness.local?.online;
-  // FlyPic Desktop is Pro-only (enforced server-side on register/claim) — non-Pro sees the upgrade state.
-  const locked = readiness.loaded && readiness.local?.entitled === false;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -69,12 +67,10 @@ export function LocalDesktopModal({ isOpen, onClose, modelName }: { isOpen: bool
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-sky-200">{LOCAL_BADGE}</span>
                 </div>
                 <h2 className="text-xl font-bold leading-tight sm:text-2xl">
-                  {locked ? 'FlyPic Desktop is a Pro feature' : online ? 'FlyPic Desktop is connected' : 'Open FlyPic Desktop'}
+                  {online ? 'FlyPic Desktop is connected' : 'Open FlyPic Desktop'}
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
-                  {locked
-                    ? `Run local models — MiniMax H3 Motion Swap and more — on your own GPU. Upgrade to Pro to use ${modelName || 'local models'}.`
-                    : localHint(modelName, online)}
+                  {localHint(modelName, online)}
                 </p>
               </div>
               <button onClick={onClose} aria-label="Close" className="flex-shrink-0 rounded-full p-2 text-neutral-400 transition-colors hover:bg-white/10 hover:text-white">
@@ -83,20 +79,7 @@ export function LocalDesktopModal({ isOpen, onClose, modelName }: { isOpen: bool
             </div>
 
             <div className="relative space-y-4 overflow-y-auto px-6 pb-6">
-              {locked ? (
-                <a
-                  href="/app?mode=billing"
-                  data-testid="local-desktop-upgrade"
-                  className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition-[filter] hover:brightness-110"
-                  style={{ background: 'linear-gradient(90deg, #7c3aed, #9333ea)', color: '#ffffff' }}
-                >
-                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
-                    <Crown className="h-4 w-4" />
-                    Upgrade to Pro
-                  </span>
-                  <span className="whitespace-nowrap text-[11px] font-medium" style={{ color: 'rgba(255,255,255,0.8)' }}>$29/mo</span>
-                </a>
-              ) : online ? (
+              {online ? (
                 <div className="flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] px-3 py-2.5 text-sm text-emerald-200">
                   <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
                   {readiness.local?.workersOnline === 1 ? 'Your machine is online.' : `${readiness.local?.workersOnline} machines online.`}
@@ -112,7 +95,7 @@ export function LocalDesktopModal({ isOpen, onClose, modelName }: { isOpen: bool
                   ))}
                 </ol>
               )}
-              {!online && !locked && (
+              {!online && (
                 <a
                   href={DESKTOP_DOWNLOAD_PATH}
                   target="_blank"
@@ -130,7 +113,7 @@ export function LocalDesktopModal({ isOpen, onClose, modelName }: { isOpen: bool
               )}
               <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-xs leading-relaxed text-neutral-400">
                 <Cpu className="h-4 w-4 flex-shrink-0 text-sky-300" />
-                {locked ? 'Pro feature · runs on your own GPU with no provider key.' : 'Runs on your own GPU — no credits and no provider key.'}
+                Free on every plan · runs on your own GPU with no credits and no provider key.
               </div>
               <div className="flex justify-end gap-2">
                 <button

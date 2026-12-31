@@ -9,6 +9,7 @@
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { hasFlypicProLicense } from '@/lib/suite-license';
 import {
   featureLabel,
   getUserPlan,
@@ -46,6 +47,9 @@ export function buildFeatureCheck(plan: PlanTier, feature: Feature): FeatureChec
 
 /** Check a feature for a known user id (MCP tokens, server actions, services). */
 export async function checkFeatureForUser(userId: string, feature: Feature): Promise<FeatureCheck> {
+  if (hasFlypicProLicense()) {
+    return buildFeatureCheck('pro', feature);
+  }
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { subscriptionStatus: true, role: true },
@@ -81,6 +85,23 @@ export async function requireFeature(
   feature: Feature,
   opts: { userId?: string | null; headers?: HeadersInit } = {}
 ): Promise<RequireFeatureResult> {
+  if (hasFlypicProLicense()) {
+    let resolvedUserId = opts.userId ?? null;
+    if (!resolvedUserId) {
+      try {
+        const { auth } = await import('@/lib/auth/request-auth');
+        resolvedUserId = (await auth()).userId;
+      } catch {
+        // Offline / local-only mode without Clerk session.
+      }
+    }
+    const check = buildFeatureCheck('pro', feature);
+    if (!check.allowed) {
+      return { ok: false, check, response: featureLockedResponse(check, opts.headers) };
+    }
+    return { ok: true, userId: resolvedUserId ?? 'local-suite-license', plan: 'pro' };
+  }
+
   let userId = opts.userId ?? null;
   if (!userId) {
     const { auth } = await import('@/lib/auth/request-auth'); // Clerk session or OAuth bearer

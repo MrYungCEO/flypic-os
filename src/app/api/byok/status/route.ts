@@ -21,6 +21,7 @@ import { listUserKeys } from '@/lib/byok/store';
 import { resolveProviderKeyUnrestricted } from '@/lib/byok/resolve';
 import { getDailyImageUsage } from '@/lib/plans/daily-limit-server';
 import { getUserPlan, hasFeature, requiredFeatureForProvider, minimumPlanFor } from '@/lib/plans/features';
+import { hasFlypicProLicense } from '@/lib/suite-license';
 import { localStatusForUser } from '@/lib/local-provider/workers';
 
 export const dynamic = 'force-dynamic';
@@ -37,7 +38,7 @@ export async function GET() {
       }),
       listUserKeys(userId),
     ]);
-    const plan = getUserPlan(user);
+    const plan = hasFlypicProLicense() ? 'pro' : getUserPlan(user);
     const active = new Map(saved.filter((k) => k.status === 'active').map((k) => [k.provider, k]));
 
     const providers = PROVIDER_IDS.map((id) => {

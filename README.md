@@ -25,7 +25,7 @@
   <a href="#-30-second-quick-start"><strong>Quick Start</strong></a> ·
   <a href="#-features"><strong>Features</strong></a> ·
   <a href="#-kingly-open-source-ai-suite"><strong>Suite Ecosystem</strong></a> ·
-  <a href="#-open-core-vs-pro--agency"><strong>Open Core vs Pro</strong></a> ·
+  <a href="#-open-core-vs-learn-pro--agency"><strong>Pricing &amp; Learn</strong></a> ·
   <a href="#-self-hosted--developer-setup"><strong>Self-Host &amp; Docs</strong></a> ·
   <a href="#-contributing--license"><strong>License</strong></a>
 </p>
@@ -155,16 +155,17 @@ flowchart LR
 
 ---
 
-## 💎 Open Core vs. Pro & Agency
+## 💎 Open Core vs. Learn, Pro & Agency
 
-| Capability | **Open Core (`Apache-2.0` · Free)** | **Suite Pro (`$49/mo`)** | **Agency & Commercial (`$199/mo+`)** |
-| --- | :---: | :---: | :---: |
-| Electron Desktop App (Offline Guest Mode, Zero Account) | ✅ | ✅ | ✅ |
-| Local GPU Models, Motion Pipelines &amp; Visual Workflows | ✅ | ✅ | ✅ |
-| Pure BYOK Providers (Zero Markup), MCP &amp; Suite Handoffs | ✅ | ✅ | ✅ |
-| Managed Cloud GPUs, Cloud Storage &amp; Cross-Device Suite Sync | — | ✅ | ✅ |
-| Managed Batch / Scheduled Render Pipelines &amp; Team Workspaces | — | — | ✅ |
-| White-Label / OEM Distribution &amp; Commercial SLAs | — | — | ✅ ([COMMERCIAL.md](./COMMERCIAL.md)) |
+| Capability | **Open Core (`Apache-2.0` · Free)** | **InfiniBot Learn + Cloud (`$19/mo`)** | **Suite Pro (`$49/mo`)** | **Agency (`$199/mo+`)** |
+| --- | :---: | :---: | :---: | :---: |
+| Electron Desktop App (Offline Guest Mode, Zero Account) | ✅ | ✅ | ✅ | ✅ |
+| Local GPU Models, Motion Pipelines &amp; Pure BYOK (Zero Markup) | ✅ | ✅ | ✅ | ✅ |
+| **InfiniBot Learn** (FlyPic Workflows, AI Agents, RoboVoice &amp; 7-Day Challenge) + Wake-on-Use Cloud | Starter Pack | ✅ | ✅ | ✅ |
+| Hosted Cloud GPUs, Bulk Studio, Cross-Device Sync &amp; All InfiniBot Pro Plugins | — | — | ✅ | ✅ |
+| Multi-Client Workspaces, White-Label / OEM &amp; Commercial SLAs | — | — | — | ✅ ([COMMERCIAL.md](./COMMERCIAL.md)) |
+
+> **Master FlyPic creative pipelines &amp; AI agents for `$19/mo`:** **[InfiniBot Learn + Cloud](https://cloud.infinibotos.com/learn?utm_source=flypic&utm_medium=github_readme&utm_campaign=learn_19)** — every course, visual workflow template &amp; wake-on-use InfiniBot Cloud workspace.
 
 ---
 

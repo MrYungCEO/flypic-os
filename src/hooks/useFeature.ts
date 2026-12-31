@@ -12,6 +12,7 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import {
+  PLAN_FEATURES,
   hasFeature,
   minimumPlanFor,
   type Feature,
@@ -24,9 +25,16 @@ export interface PlanState {
   plan: PlanTier;
   features: Feature[];
   byokEnabled: boolean;
+  licenseActive: boolean;
 }
 
-const INITIAL: PlanState = { loading: true, plan: 'free', features: [], byokEnabled: false };
+const INITIAL: PlanState = {
+  loading: true,
+  plan: 'free',
+  features: PLAN_FEATURES.free,
+  byokEnabled: false,
+  licenseActive: false,
+};
 
 let state: PlanState = INITIAL;
 let inflight: Promise<void> | null = null;
@@ -37,23 +45,49 @@ function setState(next: PlanState) {
   listeners.forEach((l) => l());
 }
 
-/** (Re)load the plan from the server. Safe to call repeatedly. */
+/** (Re)load the plan from the server (with offline /api/license fallback). Safe to call repeatedly. */
 export function refreshPlanFeatures(): Promise<void> {
   if (inflight) return inflight;
   inflight = fetch('/api/plans/features')
     .then(async (res) => {
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
+      const plan: PlanTier = data.plan ?? 'free';
       setState({
         loading: false,
-        plan: data.plan ?? 'free',
-        features: Array.isArray(data.features) ? data.features : [],
+        plan,
+        features: Array.isArray(data.features) ? data.features : PLAN_FEATURES[plan],
         byokEnabled: !!data.byokEnabled,
+        licenseActive: !!data.licenseActive,
       });
     })
-    .catch(() => {
-      // Signed out or offline — behave as the free plan; the server still enforces.
-      setState({ ...state, loading: false });
+    .catch(async () => {
+      // Signed out or offline desktop mode — check local Ed25519 Suite license before defaulting to Free.
+      try {
+        const res = await fetch('/api/license');
+        if (res.ok) {
+          const lic = await res.json();
+          if (lic?.active) {
+            setState({
+              loading: false,
+              plan: 'pro',
+              features: PLAN_FEATURES.pro,
+              byokEnabled: true,
+              licenseActive: true,
+            });
+            return;
+          }
+        }
+      } catch {
+        // Ignore offline/network errors and fall back to Free.
+      }
+      setState({
+        loading: false,
+        plan: 'free',
+        features: PLAN_FEATURES.free,
+        byokEnabled: false,
+        licenseActive: false,
+      });
     })
     .finally(() => {
       inflight = null;

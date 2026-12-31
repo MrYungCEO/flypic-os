@@ -874,6 +874,31 @@ export function OnboardingCourses({ onNavigate }: OnboardingCoursesProps) {
                         );
                     })}
                 </div>
+
+                {/* Cross-suite InfiniBot Learn ($19/mo Learn + Cloud) promotion */}
+                <a
+                    href="https://cloud.infinibotos.com/learn?utm_source=flypic&utm_medium=onboarding_courses&utm_campaign=learn_19"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/25 bg-gradient-to-r from-amber-500/10 via-violet-500/10 to-transparent px-4 py-3.5 transition-all hover:border-amber-400/45 hover:bg-amber-500/15"
+                >
+                    <div className="flex items-center gap-3 min-w-0">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/30">
+                            <BookOpen className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0">
+                            <p className="text-xs font-semibold text-white">
+                                Unlock InfiniBot Learn + Cloud · $19/mo
+                            </p>
+                            <p className="text-[11px] text-neutral-400 truncate">
+                                Full FlyPic workflows, AI agent courses, 7-Day Launch Challenge &amp; your own wake-on-use InfiniBot Cloud workspace.
+                            </p>
+                        </div>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300">
+                        Start Learning <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                </a>
             </div>
         </>
     );

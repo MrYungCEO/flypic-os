@@ -26,9 +26,10 @@ For creators, teams, and agencies that want turnkey infrastructure, cross-app sy
 
 | Plan | Price | Included Commercial Services |
 | :--- | :--- | :--- |
-| **FlyPic Open Core** | Free (`Apache-2.0`) | Local-first desktop app, local models, BYOK providers, self-hosted open-core studio |
-| **FlyPic Pro / Kingly Suite Pro** | **$49 / month** | Hosted cloud studio, managed batch & scheduled pipelines, encrypted cloud sync across devices and Kingly Suite apps, managed infrastructure & updates, priority support |
-| **Kingly Suite Agency** | **$199 / month** | High-throughput managed batch & scheduled pipelines, multi-workspace / team collaboration, agency-scale cloud sync & storage, priority SLA support |
+| **FlyPic Open Core** | Free (`Apache-2.0`) | Local-first desktop app, local models, pure BYOK providers (zero markup), self-hosted open-core studio |
+| **InfiniBot Learn + Cloud** | **$19 / month** | Every InfiniBot Learn course (including FlyPic creative workflows, AI Agents & RoboVoice), 7-Day Launch Challenge, templates + wake-on-use InfiniBot Cloud workspace |
+| **FlyPic Pro / Kingly Suite Pro** | **$49 / month** | Everything in Learn + hosted FlyPic cloud studio, managed batch/scheduled pipelines, encrypted cross-device sync, 24/7 InfiniBot Cloud & all InfiniBot Pro plugins (including 100% BYOK RoboVoice Pro) |
+| **Kingly Suite Agency** | **$199 / month** | Everything in Pro + 5+ isolated client workspaces, team collaboration, white-label/OEM options & priority SLA support |
 
 > **Separation of Code & Services:** Hosted cloud infrastructure, proprietary cloud orchestration services, billing/entitlement backends, managed storage, and Kingly Suite cloud sync services are commercial offerings provided under separate Terms of Service and are **not** included in or licensed by the Apache-2.0 open-core repository. Pricing and plan details are subject to change as published at [https://flypic.ai](https://flypic.ai).
 

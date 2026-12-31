@@ -245,6 +245,16 @@ export function DesktopStudio({ cloudAvailable }: { cloudAvailable: boolean }) {
                             <FileText className="h-3.5 w-3.5" /> Logs
                         </button>
                     )}
+                    <a
+                        href="https://cloud.infinibotos.com/learn?utm_source=flypic&utm_medium=desktop_app&utm_campaign=learn_19"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Master AI workflows, FlyPic pipelines & agents — InfiniBot Learn + Cloud ($19/mo)"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-100 hover:bg-amber-500/20"
+                        data-desktop-learn-link
+                    >
+                        <Sparkles className="h-3.5 w-3.5" /> InfiniBot Learn ($19)
+                    </a>
                     <button type="button" onClick={() => setShowSettings(true)} className="inline-flex items-center gap-1.5 rounded-xl border border-violet-400/30 bg-violet-500/10 px-3 py-1.5 text-xs text-violet-100 hover:bg-violet-500/20" data-desktop-connect>
                         <Cloud className="h-3.5 w-3.5" /> Connect FlyPic
                     </button>

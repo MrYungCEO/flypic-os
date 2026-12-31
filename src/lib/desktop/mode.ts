@@ -20,7 +20,7 @@ export function clerkConfigured(): boolean {
 }
 
 /** Routes that work with only a local ComfyUI — they never touch Clerk or the database. */
-const LOCAL_ONLY = /^\/(desktop|setup)(\/|$)|^\/api\/(local|generate\/local|models|desktop)(\/|$)/;
+const LOCAL_ONLY = /^\/(desktop|setup)(\/|$)|^\/api\/(local|generate\/local|models|desktop|license)(\/|$)/;
 
 export function isLocalOnlyPath(pathname: string): boolean {
     return LOCAL_ONLY.test(pathname);
