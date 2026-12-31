@@ -1,0 +1,159 @@
+{
+  "_comment": "FlyPic Motion Swap = MiniMax H3 Character Replacement (SOTAI, https://www.youtube.com/watch?v=Ff-_9m32Qq0; RunComfy 'minimax-h3-character-replacement-comfyui-sam3-ref2va'). ComfyUI API format. Node ids follow RunComfy's graph where known. Inputs the app fills in are listed in motion-swap/graph.ts (MS_NODE). Every node's _meta.verify (stripped before submit) names what still needs checking against a real install and SOTAI's repo. Every class below is core ComfyUI (comfy_extras: nodes_video, nodes_sam3, nodes_minimax_h3, nodes_resolution, nodes_math, nodes_primitive, nodes_mask, nodes_post_processing, nodes_custom_sampler) — no custom node pack is needed.",
+  "_verify": [
+    "SOTAI's prompt node DapaoH3VideoPromptNode (#517, paolaoshi/ComfyUI-dapaoAPI) calls the paid dapaoAI cloud LLM; it is replaced by PrimitiveStringMultiline + an app-built prompt.",
+    "RunComfy also has a second GetVideoComponents (#505) and easy showAnything (#515, display only); their exact wiring is unconfirmed and both are omitted.",
+    "ImageCompositeMasked (#454) direction: here the SAM3 silhouette is painted over the performer (scene kept). If SOTAI composites the other way (performer cut out onto a plain canvas), swap destination/source.",
+    "No MiniMaxH3SigmaShift / turbo LoRA in RunComfy's model group, so none here.",
+    "VRAM: the builder (motion-swap/graph.ts + vram.ts) may insert ComfyUI-KJNodes VRAM_Debug (unload models before sampling, id 530), MiniMaxChunkFeedForward (531) and MiniMaxLowVRAMAttention (532) when this ComfyUI has them and the VRAM guard asks for it. The template itself stays core-only."
+  ],
+  "prompt": {
+    "459": {
+      "class_type": "LoadVideo",
+      "inputs": { "file": "__DRIVING_VIDEO__" },
+      "_meta": { "title": "Driving video", "verify": "core LoadVideo combo validates against ComfyUI's input/ folder; the worker uploads there via /upload/image" }
+    },
+    "483": {
+      "class_type": "Video Slice",
+      "inputs": { "video": ["459", 0], "start_time": 0, "duration": 5, "strict_duration": false },
+      "_meta": { "title": "Trim to duration", "verify": "node_id really is \"Video Slice\" (with a space; display name 'Trim Video') in comfy_extras/nodes_video.py on the reference install" }
+    },
+    "460": {
+      "class_type": "GetVideoComponents",
+      "inputs": { "video": ["483", 0] },
+      "_meta": { "title": "Frames + audio", "verify": "outputs 0 images, 1 audio, 2 fps. Frames are NOT resampled to 24 fps here; H3 expects 24 fps reference frames — check a 30/60 fps clip" }
+    },
+    "504": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": { "ckpt_name": "sam3.1_multiplex_fp16.safetensors" },
+      "_meta": { "title": "SAM 3.1 Multiplex", "verify": "id 504 is FlyPic's (RunComfy's SAM3 loader id not published); loader + filename from ComfyUI's 'Video Segmentation (SAM3)' blueprint" }
+    },
+    "502": {
+      "class_type": "CLIPTextEncode",
+      "inputs": { "clip": ["504", 1], "text": "person" },
+      "_meta": { "title": "Subject to replace" }
+    },
+    "503": {
+      "class_type": "SAM3_Detect",
+      "inputs": { "model": ["504", 0], "image": ["460", 0], "conditioning": ["502", 0], "threshold": 0.5, "refine_iterations": 2, "individual_masks": false },
+      "_meta": { "title": "Find the performer", "verify": "per-frame detection over the whole clip batch (vs SAM3_VideoTrack) — confirm it matches SOTAI and stays stable frame to frame" }
+    },
+    "491": {
+      "class_type": "MaskToImage",
+      "inputs": { "mask": ["503", 0] },
+      "_meta": { "title": "Mask as image" }
+    },
+    "454": {
+      "class_type": "ImageCompositeMasked",
+      "inputs": { "destination": ["460", 0], "source": ["491", 0], "x": 0, "y": 0, "resize_source": false, "mask": ["503", 0] },
+      "_meta": { "title": "Masked motion frames", "verify": "composite direction (see top-level _verify)" }
+    },
+    "456": {
+      "class_type": "ImageScaleToTotalPixels",
+      "inputs": { "image": ["454", 0], "upscale_method": "lanczos", "megapixels": 0.9, "resolution_steps": 1 },
+      "_meta": { "title": "Scale motion frames", "verify": "RunComfy's megapixels / method for #456" }
+    },
+    "520": {
+      "class_type": "LoadImage",
+      "inputs": { "image": "__REFERENCE_1__" },
+      "_meta": { "title": "Reference 1", "verify": "ids 520-522 are FlyPic's; references 2 and 3 are cloned from this node by the builder" }
+    },
+    "463": {
+      "class_type": "UNETLoader",
+      "inputs": { "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors", "weight_dtype": "default" },
+      "_meta": { "title": "MiniMax H3 Ref2VA", "verify": "precision/filename of the Ref2VA model SOTAI loads" }
+    },
+    "465": {
+      "class_type": "CLIPLoader",
+      "inputs": { "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "type": "minimax", "device": "default" },
+      "_meta": { "title": "Qwen3-VL 32B" }
+    },
+    "470": {
+      "class_type": "VAELoader",
+      "inputs": { "vae_name": "minimax_h3_video_vae_fp16.safetensors" },
+      "_meta": { "title": "H3 video VAE" }
+    },
+    "474": {
+      "class_type": "VAELoader",
+      "inputs": { "vae_name": "minimax_h3_audio_vae_fp32.safetensors" },
+      "_meta": { "title": "H3 audio VAE" }
+    },
+    "501": {
+      "class_type": "ResolutionSelector",
+      "inputs": { "aspect_ratio": "16:9 (Widescreen)", "megapixels": 0.9, "multiple": 32 },
+      "_meta": { "title": "Output size", "verify": "the 'preview' input is UI-only and left out of the API prompt" }
+    },
+    "480": {
+      "class_type": "PrimitiveFloat",
+      "inputs": { "value": 5 },
+      "_meta": { "title": "Duration (s)" }
+    },
+    "481": {
+      "class_type": "ComfyMathExpression",
+      "inputs": { "expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17", "values.a": ["480", 0] },
+      "_meta": { "title": "Seconds → H3 frames", "verify": "expression copied from ComfyUI's 'Image to Video (MiniMax H3)' blueprint; output 1 is INT" }
+    },
+    "517": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": { "value": "__PROMPT__" },
+      "_meta": { "title": "Prompt (replaces DapaoH3VideoPromptNode)" }
+    },
+    "464": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "clip": ["465", 0],
+        "vae": ["470", 0],
+        "audio_vae": ["474", 0],
+        "prompt": ["517", 0],
+        "width": ["501", 0],
+        "height": ["501", 1],
+        "length": ["481", 1],
+        "ref_image_size": "match",
+        "ref_images.ref_image_0": ["520", 0],
+        "ref_videos.ref_video_0": ["456", 0],
+        "ref_video_audios.ref_video_audio_0": ["460", 1]
+      },
+      "_meta": { "title": "H3 reference → video", "verify": "autogrow keys flattened as '<group>.<prefix><i>' (same as FlyPic's working MiniMax H3 (Local) graph)" }
+    },
+    "467": {
+      "class_type": "RandomNoise",
+      "inputs": { "noise_seed": 0 },
+      "_meta": { "title": "Seed" }
+    },
+    "466": {
+      "class_type": "BasicGuider",
+      "inputs": { "model": ["463", 0], "conditioning": ["464", 0] },
+      "_meta": { "title": "Guider" }
+    },
+    "468": {
+      "class_type": "KSamplerSelect",
+      "inputs": { "sampler_name": "res_multistep" },
+      "_meta": { "title": "Sampler" }
+    },
+    "473": {
+      "class_type": "BasicScheduler",
+      "inputs": { "model": ["463", 0], "scheduler": "simple", "steps": 20, "denoise": 1 },
+      "_meta": { "title": "Scheduler", "verify": "RunComfy step count for #473" }
+    },
+    "469": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": { "noise": ["467", 0], "guider": ["466", 0], "sampler": ["468", 0], "sigmas": ["473", 0], "latent_image": ["464", 1] },
+      "_meta": { "title": "Generate" }
+    },
+    "472": {
+      "class_type": "VAEDecodeTiled",
+      "inputs": { "samples": ["469", 0], "vae": ["470", 0], "tile_size": 256, "overlap": 64, "temporal_size": 64, "temporal_overlap": 8 },
+      "_meta": { "title": "Decode frames (tiled)", "verify": "core VAEDecodeTiled (nodes.py); takes the nested AV latent like VAEDecode. ComfyUI 0.35.0's H3 video VAE (handles_tiling) already decodes in 17-frame/256px chunks and ignores these sizes; on builds without that they bound the decode to one 256px x 64-frame tile instead of all frames at once." }
+    },
+    "476": {
+      "class_type": "CreateVideo",
+      "inputs": { "images": ["472", 0], "fps": 24, "audio": ["460", 1], "bit_depth": 8, "color_space": "sRGB" },
+      "_meta": { "title": "Mux original audio" }
+    },
+    "482": {
+      "class_type": "SaveVideo",
+      "inputs": { "video": ["476", 0], "filename_prefix": "flypic/motion_swap", "format": "mp4", "format.codec": "h264" },
+      "_meta": { "title": "Save", "verify": "DynamicCombo flattening 'format.codec' for the API prompt" }
+    }
+  }
+}

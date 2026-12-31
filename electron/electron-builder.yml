@@ -1,0 +1,90 @@
+# FlyPic desktop packaging. Run through `npm run desktop:build` (scripts/desktop/build.mjs),
+# which builds the Next standalone server, stages it, and passes the staged folder
+# in as FLYPIC_STAGE_DIR.
+appId: ai.flypic.desktop
+productName: FlyPic
+copyright: Copyright © 2026 Kingly Intelligence Systems, LLC
+
+directories:
+  buildResources: build
+  output: ${env.FLYPIC_DESKTOP_OUT}
+
+# The Electron shell itself (tiny) goes in the asar…
+files:
+  - dist/**
+  - build/icon.png
+  - package.json
+asar: true
+
+# …the Next standalone server stays outside it: it is run as a plain Node
+# process (ELECTRON_RUN_AS_NODE) and must read its files from disk.
+extraResources:
+  - from: ${env.FLYPIC_STAGE_DIR}
+    to: app-server
+    filter:
+      - "**/*"
+  - from: ../LICENSE
+    to: LICENSE
+  - from: ../NOTICE
+    to: NOTICE
+
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+
+linux:
+  target:
+    - AppImage
+    - deb
+    - tar.gz
+  maintainer: Kingly Intelligence Systems, LLC <support@flypic.ai>
+  vendor: Kingly Intelligence Systems, LLC
+  category: Graphics
+  executableName: flypic
+  icon: build/icon.png
+  synopsis: AI images and video on your own computer
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.png
+  # Code signing in CI: set CSC_LINK / CSC_KEY_PASSWORD or Azure Trusted Signing
+  # secrets (AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET, etc.).
+
+deb:
+  packageName: flypic-desktop
+  # Own maintainer scripts (same as Robovoice Desktop): chrome-sandbox always
+  # root:root 4755 + an AppArmor `userns` profile on Ubuntu 24.04 — electron-builder
+  # 25's default postinst leaves the helper 0755 there and the app aborts at start.
+  afterInstall: build/linux/after-install.tpl
+  afterRemove: build/linux/after-remove.tpl
+
+# scripts/desktop/build.mjs re-packs the AppImage afterwards (electron/scripts/appimage-finalize.mjs):
+# static type-2 runtime (no libfuse2 needed) and build/appimage/AppRun, which adds
+# --no-sandbox only where no Chromium sandbox can work.
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: FlyPic
+
+mac:
+  target:
+    - target: dmg
+      arch: [arm64]
+  category: public.app-category.graphics-design
+  icon: build/icon.png
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  # Signing + notarization in CI via CSC_LINK / CSC_KEY_PASSWORD and
+  # APPLE_ID / APPLE_APP_SPECIFIC_PASSWORD / APPLE_TEAM_ID (notarize enabled in CI when secrets exist).
+  notarize: false
+
+# GitHub Releases feed for electron-updater (scripts/desktop/build.mjs passes --publish never
+# for local builds; CI uploads release assets + latest*.yml on version tags).
+publish:
+  - provider: github
+    owner: MrYungCEO
+    repo: flypic-os
+    releaseType: release

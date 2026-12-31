@@ -1,0 +1,20 @@
+FlyPic
+Copyright 2026 Kingly Intelligence Systems, LLC
+
+This product includes software developed by Kingly Intelligence Systems, LLC.
+
+================================================================================
+Third-Party Components and License Notices
+================================================================================
+
+1. @img/sharp-libvips (libvips)
+   License: GNU Lesser General Public License v3.0 (LGPL-3.0)
+   Usage: Dynamically linked native image processing library loaded via sharp.
+          Users may relink or replace the dynamically linked libvips shared
+          library in accordance with the terms of the LGPL-3.0.
+   Project: https://github.com/lovell/sharp-libvips
+
+2. jszip
+   License: MIT License (dual-licensed under MIT or GPL-3.0; redistributed and
+            used by this project under the MIT License)
+   Project: https://github.com/Stuk/jszip

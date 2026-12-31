@@ -1,0 +1,27 @@
+{
+  "name": "FlyPic - AI Image & Video Studio",
+  "short_name": "FlyPic",
+  "description": "Create stunning AI-generated images and videos with FlyPic Studio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#7c3aed",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["graphics", "design", "productivity"],
+  "screenshots": [],
+  "prefer_related_applications": false
+}

@@ -1,0 +1,243 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Config {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
+
+model User {
+  id                     String           @id
+  email                  String           @unique
+  credits                Int              @default(10)
+  owedCredits            Int              @default(0)
+  planId                 String?
+  planRenewalDate        DateTime?
+  subscriptionStatus     String           @default("free")
+  role                   String           @default("user")
+  stripeCustomerId       String?          @unique
+  stripeSubscriptionId   String?          @unique
+  stripePriceId          String?
+  stripeCurrentPeriodEnd DateTime?
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+  avatarUrl              String?
+  bio                    String?
+  displayName            String?
+  generations            Generation[]
+  visualWorkflows        VisualWorkflow[]
+}
+
+model Generation {
+  id        String   @id @default(cuid())
+  userId    String
+  prompt    String
+  imageUrl  String
+  type      String   @default("image")
+  createdAt DateTime @default(now())
+  isPublic  Boolean  @default(true)
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model AiModel {
+  id                  String    @id @default(cuid())
+  modelId             String    @unique
+  name                String
+  description         String?
+  type                String
+  provider            String    @default("openrouter")
+  tier                String?
+  bufferOverride      Float?
+  planAccess          Json?
+  caps                Json?
+  inputSchema         Json?
+  replicateVersion    String?
+  lastSeenAt          DateTime?
+  isActive            Boolean   @default(true)
+  isDefault           Boolean   @default(false)
+  iconUrl             String?
+  contextLength       Int?
+  pricing             Json?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  creditCost          Float?
+  apiCostPer1MTokens  Float?
+  apiCostPerImage     Float?
+  avgTokensPerRequest Int?
+}
+
+model CarouselItem {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  imageUrl    String
+  toolId      String
+  badgeText   String?
+  badgeColor  String?
+  orderIndex  Int      @default(0)
+  enabled     Boolean  @default(true)
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Workflow {
+  id          String          @id @default(cuid())
+  name        String
+  description String?
+  webhookUrl  String
+  outputType  String          @default("images")
+  outputCount Int             @default(1)
+  icon        String          @default("Sparkles")
+  category    String          @default("generation")
+  enabled     Boolean         @default(true)
+  thumbnail   String?
+  createdBy   String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  inputs      WorkflowInput[]
+}
+
+model WorkflowInput {
+  id          String   @id @default(cuid())
+  workflowId  String
+  fieldName   String
+  fieldType   String
+  label       String
+  placeholder String?
+  required    Boolean  @default(false)
+  options     String[]
+  orderIndex  Int      @default(0)
+  workflow    Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+}
+
+model ScheduledWorkflow {
+  id                String    @id @default(cuid())
+  userId            String
+  workflowId        String
+  workflowName      String
+  formData          Json
+  scheduledAt       DateTime
+  status            String    @default("pending")
+  result            Json?
+  errorMessage      String?
+  executedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  workflowType      String    @default("template")
+  executionProgress Json?
+}
+
+model VisualWorkflow {
+  id          String              @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  nodes       Json
+  connections Json
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  isPublic    Boolean             @default(false)
+  user        User                @relation(fields: [userId], references: [id])
+  executions  WorkflowExecution[]
+}
+
+model SystemPrompt {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  content     String
+  description String?
+  isPublic    Boolean  @default(false)
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AgentConfiguration {
+  id                String   @id @default(cuid())
+  name              String   @default("StickyAgent")
+  systemPrompt      String   @default("You are a helpful AI assistant.")
+  elevenLabsKey     String?
+  elevenLabsVoiceId String?
+  enabledTools      String[]
+  isActive          Boolean  @default(true)
+  updatedAt         DateTime @updatedAt
+}
+
+model WorkflowExecution {
+  id             String          @id @default(cuid())
+  workflowId     String?
+  workflowName   String
+  userId         String
+  status         String
+  startTime      DateTime        @default(now())
+  endTime        DateTime?
+  duration       Int?
+  nodes          Json
+  connections    Json
+  executionData  Json
+  error          String?
+  visualWorkflow VisualWorkflow? @relation(fields: [workflowId], references: [id])
+}
+
+model NodeTypeCost {
+  id                  String   @id @default(cuid())
+  nodeType            String   @unique
+  displayName         String
+  creditCost          Float
+  description         String?
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  apiCostPer1MTokens  Float?
+  apiCostPerUnit      Float?
+  avgTokensPerRequest Int?
+}
+
+model Job {
+  id                      String   @id @default(cuid())
+  userId                  String
+  provider                String
+  modelId                 String
+  type                    String
+  requestedSeconds        Int?
+  requestedOutputs        Int?
+  creditsReserved         Int
+  creditsCharged          Int      @default(0)
+  providerCostUsdActual   Float?
+  providerResponseRaw     Json?
+  status                  String   @default("queued")
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+}
+
+model PromptCategory {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  icon        String?
+  sortOrder   Int      @default(0)
+  prompts     Prompt[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Prompt {
+  id          String         @id @default(cuid())
+  categoryId  String
+  title       String
+  content     String
+  description String?
+  isPublic    Boolean        @default(true)
+  usageCount  Int            @default(0)
+  createdBy   String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  category    PromptCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+}

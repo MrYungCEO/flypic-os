@@ -1,0 +1,18 @@
+# FlyPic Robots.txt
+User-agent: *
+Allow: /
+
+# Sitemaps
+Sitemap: https://flypic.ai/sitemap.xml
+
+# Disallow admin and API routes
+Disallow: /api/
+Disallow: /admin/
+Disallow: /dashboard/settings/
+
+# Allow important pages
+Allow: /
+Allow: /sign-in
+Allow: /sign-up
+Allow: /pricing
+Allow: /features

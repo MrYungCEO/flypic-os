@@ -1,0 +1,211 @@
+name: FlyPic Desktop Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci-test:
+    name: Typecheck, Unit Tests & Manifest Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install Electron dependencies
+        run: npm run desktop:install
+
+      - name: Desktop & local-provider typecheck
+        run: |
+          npm run desktop:typecheck
+          npm run typecheck:local-provider
+
+      - name: Run unit test suites
+        run: |
+          npm run test:desktop:readiness
+          npm run test:desktop
+          npm run test:storage
+          npm run test:desktop-downloads
+          npm run test:local-provider
+          npm run test:byok
+          npm run test:provider-jobs
+          npm run test:tos
+          npm run test:video-trim
+          npm run test:mcp
+          npx tsx --test src/lib/oauth/__tests__/policy.test.ts src/lib/plans/__tests__/suite-jwt.test.ts src/lib/handoffs/__tests__/suite-handoff.test.ts scripts/desktop/__tests__/auto-update.test.ts
+
+      - name: Verify model manifest
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: npm run desktop:verify-manifest
+
+  build-linux:
+    name: Build Linux (AppImage, .deb, .tar.gz)
+    needs: ci-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install root & Electron dependencies
+        run: |
+          npm ci
+          npm run desktop:install
+
+      - name: Build Linux desktop installers
+        run: npm run desktop:build -- --linux --local-only
+
+      - name: Verify .deb Apache-2.0 License metadata
+        run: |
+          DEB=$(ls dist-desktop/*.deb | head -n 1)
+          LIC=$(dpkg-deb -f "$DEB" License)
+          echo "Detected .deb License: $LIC"
+          test "$LIC" = "Apache-2.0"
+
+      - name: Run packaged Linux smoke test
+        run: npx tsx src/lib/local-provider/__tests__/packaged-smoke.ts "$PWD/dist-desktop/linux-unpacked/resources/app-server/server.js"
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: flypic-desktop-linux
+          path: |
+            dist-desktop/*.AppImage
+            dist-desktop/*.deb
+            dist-desktop/*.tar.gz
+            dist-desktop/latest-linux.yml
+          if-no-files-found: error
+
+  build-macos:
+    name: Build macOS (arm64 .dmg)
+    needs: ci-test
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install root & Electron dependencies
+        run: |
+          npm ci
+          npm run desktop:install
+
+      - name: Build macOS desktop installer
+        env:
+          CSC_LINK: ${{ secrets.APPLE_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.APPLE_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: npm run desktop:build -- --mac --local-only
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: flypic-desktop-macos
+          path: |
+            dist-desktop/*.dmg
+            dist-desktop/latest-mac.yml
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows (x64 .exe)
+    needs: ci-test
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install root & Electron dependencies
+        run: |
+          npm ci
+          npm run desktop:install
+
+      - name: Build Windows desktop installer
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_KEY_VAULT_URI: ${{ secrets.AZURE_KEY_VAULT_URI }}
+          AZURE_CERT_NAME: ${{ secrets.AZURE_CERT_NAME }}
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: npm run desktop:build -- --win --local-only
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: flypic-desktop-windows
+          path: |
+            dist-desktop/*.exe
+            dist-desktop/latest.yml
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-linux, build-macos, build-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        working-directory: release-assets
+        run: sha256sum *.AppImage *.deb *.tar.gz *.dmg *.exe > SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-assets/*.AppImage
+            release-assets/*.deb
+            release-assets/*.tar.gz
+            release-assets/*.dmg
+            release-assets/*.exe
+            release-assets/latest*.yml
+            release-assets/SHA256SUMS.txt

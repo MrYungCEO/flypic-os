@@ -1,0 +1,15 @@
+title = "FlyPic gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exclude generated build outputs and installed third-party packages"
+paths = [
+  '''^node_modules/''',
+  '''^electron/node_modules/''',
+  '''^\.next/''',
+  '''^dist-desktop/''',
+  '''^electron/dist/''',
+  '''^tsconfig\.tsbuildinfo$''',
+]

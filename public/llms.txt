@@ -1,0 +1,399 @@
+# FlyPic AI — Intelligent Design Platform
+
+> FlyPic is an AI-powered creative platform that combines a personal design agent, 30+ generative AI models, visual workflow automation, video production, and a full canvas studio into one unified workspace. Built for creators, brands, and agencies who need production-quality visual content at scale.
+
+## What Is FlyPic?
+
+FlyPic is a cloud-based AI design platform at https://flypic.ai that lets users generate, edit, automate, and publish visual content through natural language, drag-and-drop workflows, and an intelligent design agent. It replaces fragmented tool stacks (Canva + Midjourney + Runway + Zapier) with a single environment where every creative operation — from ideation to export — runs on credits and is orchestrated by AI.
+
+### Who Uses FlyPic?
+
+- **Solo creators** generating social media content, thumbnails, and marketing assets
+- **E-commerce sellers** producing product imagery, lifestyle shots, and ad creatives at scale
+- **Agencies** building automated content pipelines for multiple clients
+- **Brand teams** maintaining visual consistency across campaigns with the design agent
+- **Developers** integrating AI generation into apps via API access
+
+---
+
+## Personal AI Design Agent
+
+### What does the FlyPic Design Agent do?
+
+The FlyPic Design Agent is a conversational AI assistant that understands your brand and generates designs through natural language. It remembers your brand colors, voice, industry context, and design preferences across sessions, so every output feels on-brand without manual configuration.
+
+### How does the Design Agent work?
+
+The agent uses Google Gemini with tool-calling capabilities. When you describe what you need — "create an Instagram post announcing our summer sale with our brand colors" — the agent selects the right AI model, constructs an optimized prompt, generates the image, and can iterate based on your feedback. It has access to these tools:
+
+- **generate_image** — Create designs from scratch (social posts, banners, ads, logos, illustrations)
+- **edit_image** — Modify existing images with natural language instructions
+- **enhance_image** — Improve image quality and resolution
+- **get_models** — Select the best model for the task
+
+### What brand features does the Design Agent support?
+
+- Brand name, primary/secondary/accent colors
+- Brand voice and tone
+- Industry classification
+- Logo URL and font preferences (primary and secondary)
+- Design style preferences
+- Common use cases for faster generation
+- Onboarding wizard that captures all brand settings in one flow
+
+### Can I access the Design Agent from Telegram?
+
+Yes. FlyPic integrates a Telegram bot that connects to your FlyPic account. You can send design requests directly from Telegram, receive generated images in-chat, and maintain session continuity between the web app and Telegram.
+
+---
+
+## AI Image Generation
+
+### What AI models does FlyPic support for image generation?
+
+FlyPic integrates 30+ image generation models across multiple providers:
+
+**Google Gemini Models** — gemini-3-pro-image-preview, gemini-3.1-flash-image, gemini-2.5-flash-image
+**OpenAI Models** — GPT-5 Image, GPT-5 Image Mini, GPT Image 1 (DALL-E)
+**FLUX (Black Forest Labs)** — FLUX Schnell, FLUX Dev, FLUX Pro, FLUX 1.1 Pro, FLUX 1.1 Pro Ultra
+**Ideogram** — Ideogram V2, Ideogram V2 Turbo
+**Stability AI** — Stable Diffusion 3.5 Large, SDXL, SD 3.5 Large Turbo
+**Recraft** — Recraft V3
+**Nano Banana** — Nano Banana Pro (custom fine-tuned)
+
+Models are available through OpenRouter, Replicate, and FAL providers.
+
+### What generation modes are available?
+
+- **Text-to-Image** — Generate images from text prompts
+- **Image-to-Image** — Edit or transform existing images with reference inputs
+- **Batch Generation** — Generate multiple variations in a single request
+- **Character-Consistent Generation** — Use saved characters for consistent outputs across images
+
+### What quality and resolution options exist?
+
+- **Standard** — 1024px (1x credit cost)
+- **HD** — 2048px (1.5x credit cost)
+- **Ultra** — 4096px (2x credit cost)
+- **Auto-upscaling** — Real-ESRGAN automatically upscales to target resolution
+
+### What aspect ratios does FlyPic support?
+
+1:1, 16:9, 9:16, 4:5, 4:3, 3:2, 2:3, 21:9, 5:4, 1:2, and 2:1.
+
+---
+
+## Canvas & Editing Tools
+
+### What editing tools does FlyPic offer?
+
+FlyPic includes a full suite of image editing and manipulation tools:
+
+- **Canvas Editor** — Vector-style canvas with drawing tools, layer management, image composition, and export
+- **Edit Tab** — AI-powered image editing using natural language ("remove the person on the left", "change the sky to sunset")
+- **Crop Tool** — Visual cropping interface with preset aspect ratios
+- **Background Removal** — One-click background removal using AI (lucataco/remove-bg model, 3 credits)
+- **Image Upscaling** — Upscale images 2x, 4x, or 8x using Real-ESRGAN (2-8 credits)
+
+### Does FlyPic support AI vectorization?
+
+FlyPic generates vector-style outputs through models optimized for clean lines and scalable graphics. The Recraft V3 model specializes in vector illustration, icon design, and logo creation. Combined with the canvas editor, users can generate vector-style assets and compose them into layered designs.
+
+### How does the AI image editor work?
+
+The Edit Tab accepts a source image and a text prompt describing the desired changes. The AI applies the edits while preserving the parts of the image you want to keep. This works for color changes, object removal, style transfer, background replacement, and compositional adjustments.
+
+---
+
+## Video Generation & Motion
+
+### What video generation models does FlyPic support?
+
+- **Minimax Video-01** — Text-to-video with frame optimization
+- **Luma Ray** — Text-to-video with start and end image support
+- **Kling V2.6 Motion Control** — Motion transfer with intensity and type control
+- **Kling V3.0** — Multi-shot control with native audio generation
+- **Grok Imagine Video (xAI Aurora)** — Image-to-video with audio prompts
+- **Kling V2.1** — Standard video generation with mode selection
+
+### What is motion transfer?
+
+Motion transfer lets you upload a character image and a motion reference video. The AI applies the motion from the reference to your character, producing a new video where your character performs the movements. Supports 720p (standard) and 1080p (pro) output with optional prompt guidance.
+
+### What video settings are configurable?
+
+- Duration: 3-10 seconds (model dependent)
+- Aspect ratios: 16:9, 9:16, 1:1
+- Loop control for supported models
+- Start and end frame images
+- Prompt-based video direction
+
+---
+
+## Storyboard Studio
+
+### What is the Storyboard Studio?
+
+The Storyboard Studio is a complete video production pipeline for creating scripted videos with AI-generated images, voiceovers, and cinematic effects.
+
+### How does the storyboard workflow work?
+
+1. **Create a project** — Set a prompt, choose a platform (YouTube, TikTok, Instagram Reels, YouTube Shorts, or custom)
+2. **Script generation** — AI writes the full script
+3. **Scene splitting** — Script is broken into individual scenes with descriptions and dialogue
+4. **Image generation** — Each scene gets an AI-generated image in a chosen style
+5. **Voiceover** — Text-to-speech using ElevenLabs with multiple voice models
+6. **Effects & export** — Apply cinematic effects and export the final video
+
+### What image styles are available for storyboards?
+
+Cinematic, Realistic, Anime, Illustrated, 3D Render, Watercolor, Comic Book, and Minimalist.
+
+### What cinematic effects can be applied?
+
+13 effect presets across three categories:
+
+**Motion** — Ken Burns, Dramatic Push, Parallax Drift, Punch Zoom, Slow Drift
+**Transitions** — Pull Back Reveal, Spin Reveal
+**Overlays** — Glitch Flash, Atmospheric Mist, Cinematic Grain, Light Leak, Dust Particles
+
+### What TTS voices are supported?
+
+FlyPic uses ElevenLabs for text-to-speech with three model tiers:
+- **eleven_flash_v2_5** — Fastest generation
+- **eleven_turbo_v2_5** — Balanced speed and quality
+- **eleven_multilingual_v2** — Highest quality with multilingual support
+
+---
+
+## Visual Workflow Automation
+
+### What is the FlyPic Workflow Builder?
+
+The Workflow Builder is a visual, node-based automation system where you connect processing blocks to create multi-step content pipelines. Drag nodes onto a canvas, connect them with wires, and run entire content workflows with one click.
+
+### What node types are available?
+
+50+ node types organized by function:
+
+**Input Nodes** — Text input, number input, image set, list picker
+**AI Processing** — AI text generation, AI image generation, prompt refiner
+**Image Operations** — Upscale, background removal, crop, edit
+**Output Nodes** — Telegram, Discord, email, webhook
+**Control Flow** — Delay, conditional branching, loops, variable assignment
+
+### How does variable interpolation work in workflows?
+
+Nodes can reference outputs from upstream nodes using `{{NodeId.output}}` syntax. This lets you chain operations — for example, an AI text node generates a prompt, which feeds into an AI image node, whose output flows into a Telegram node for publishing.
+
+### Can workflows be scheduled?
+
+Yes. FlyPic supports CRON-based workflow scheduling. Set a workflow to run on a recurring schedule (daily, weekly, or custom intervals) for fully automated content pipelines. Scheduled workflows track execution history, status, and errors.
+
+### Can I share or reuse workflows?
+
+Workflows can be saved as templates with categories (social, e-commerce, automation, creative). Templates can be public or private, and other users can clone and customize them. Usage counts and popularity are tracked.
+
+### How much do workflows cost?
+
+Each node type has a configurable credit cost. Before execution, the system estimates total cost across all nodes. Users see the cost estimate and confirm before running.
+
+---
+
+## Characters & Assets
+
+### What is the Character system?
+
+Characters are persistent profiles you create for consistent AI generation. Each character stores a name, description, appearance details, personality traits, tags, and multiple reference images. When generating images, you can select a character and the AI automatically incorporates their visual details for consistency across outputs.
+
+### What is the Asset system?
+
+Assets extend characters into a broader creative library with three types:
+
+- **Character Assets** — Appearance, personality, outfit, and pose descriptions
+- **Location Assets** — Environment, lighting, time of day, weather, and art style
+- **Prop Assets** — Object details, material, size, and style
+
+Assets support multiple reference images, tags, search, and pin/favorite functionality.
+
+---
+
+## Community & Gallery
+
+### How does the FlyPic community work?
+
+FlyPic has a public community gallery where users share their AI-generated content. The feed uses an interest-based algorithm that scores content on:
+
+- **Popularity** — Logarithmic like count weighting
+- **Recency** — Time decay over 7 days
+- **Interest matching** — Personalized to user engagement history
+- **Variety** — Content type diversity bonus
+
+Users can like, browse, search by prompt, filter by content type (image, video, vector), and discover content through tags.
+
+---
+
+## Pricing & Credit System
+
+### How does FlyPic pricing work?
+
+FlyPic uses a credit-based system where 1 credit equals approximately $0.10 USD. Different operations cost different amounts:
+
+- **Image generation** — 1-4 credits depending on model and quality
+- **Video generation** — 5+ credits
+- **Background removal** — 3 credits
+- **Image upscaling** — 2-8 credits depending on scale factor
+- **Workflow nodes** — Variable per node type
+
+### What subscription plans are available?
+
+| Plan | Price | Credits | Key Features |
+|------|-------|---------|--------------|
+| Free | $0/mo | 50 | Budget models, 720p export, 1 parallel generation |
+| Starter | $9/mo | 500 | Standard models, 1080p export, 4 parallel generations |
+| Creator | $29/mo | 2,000 | All standard + premium models, 4K export, API access, 8 parallel generations |
+| Pro | $59/mo | 5,000 | All models including Veo 3.1 and Sora, priority queue, dedicated support |
+| Studio | $149/mo | 15,000 | Enterprise models, team collaboration, white-label exports, SLA guarantee |
+
+### Which AI models are available on each plan?
+
+**Free** — FLUX Schnell, Gemini Flash, SD 3.5 Large Turbo
+**Starter** — Free models + FLUX Dev, FLUX 1.1 Pro, SD 3.5 Large, Ideogram V2 Turbo, Recraft V3, GPT Image 1
+**Creator** — Starter models + FLUX Pro, FLUX 1.1 Pro Ultra, Ideogram V2, Gemini 3 Pro, GPT-5 Image
+**Pro** — Creator models + Veo 3, Sora, Minimax Video-01, Luma Ray, Kling V2.1
+**Studio** — All models + enterprise features
+
+---
+
+## Referral Program
+
+### How does the FlyPic referral program work?
+
+FlyPic has a multi-tier referral system:
+
+- **Referrer receives** 25 credits on signup + 100 credits on conversion
+- **Referred user receives** 50 credits on signup
+- **Cash commissions** 20% on first payment, 10% recurring for 12 months
+- **Attribution** Last-touch with configurable cookie duration (30 days default)
+
+Referrers get a unique code and shareable link. The referral dashboard shows clicks, signups, conversions, and commission earnings. A leaderboard tracks top referrers.
+
+---
+
+## Prompt Library
+
+### What is the Prompt Library?
+
+A searchable collection of reusable prompt templates organized by category (social, marketing, creative, technical). Templates support `{{variable}}` placeholders for dynamic content. Users can save favorites, track usage counts, and share prompts publicly or keep them private.
+
+---
+
+## Projects
+
+### How does project organization work?
+
+Users can organize generations into named projects with descriptions, cover images, and color coding. Projects group related generations together for easy browsing and management.
+
+---
+
+## API Access
+
+### Does FlyPic offer API access?
+
+API access is available on Creator plans and above. The API provides programmatic access to image generation, video generation, and other platform features. API endpoints use the same credit system as the web interface.
+
+---
+
+## Technical Architecture
+
+### What technology stack does FlyPic use?
+
+- **Frontend** — Next.js 16 with App Router, React, Tailwind CSS
+- **Backend** — Next.js API routes (serverless functions)
+- **Database** — PostgreSQL via Neon with Prisma ORM
+- **Authentication** — Clerk
+- **AI Providers** — OpenRouter, Replicate, FAL, ElevenLabs
+- **Payments** — Whop (primary), Stripe (secondary)
+- **Storage** — Vercel Blob
+- **Hosting** — Vercel (Edge Network)
+
+### How many API endpoints does FlyPic have?
+
+99+ API endpoints covering image generation, video generation, storyboard production, design agent chat, workflow execution, community features, billing, referrals, admin tools, analytics, and user management.
+
+---
+
+## Face Swap
+
+### Does FlyPic support face swapping?
+
+Yes. FlyPic includes a face swap feature that lets users upload a source image and a target face, then generates a new image with the face swapped. This is available as a standalone tool in the studio.
+
+---
+
+## Admin & Analytics
+
+### What admin tools are available?
+
+FlyPic includes a comprehensive admin dashboard for platform operators:
+
+- User management with credit adjustment
+- Design Agent user blocking/unblocking
+- Usage analytics and revenue tracking
+- System prompt editor
+- AI model configuration
+- Prompt template management
+- Waitlist management
+- Workflow and template oversight
+
+### What analytics does FlyPic track?
+
+- Credit usage per user, model, and feature
+- Daily and monthly revenue
+- Subscription metrics (new subscribers, renewals, churn)
+- Design Agent interaction analytics
+- Generation counts by model and type
+- Workflow execution statistics
+
+---
+
+## Getting Started
+
+### How do I start using FlyPic?
+
+1. Visit https://flypic.ai and sign up for a free account
+2. You receive 50 free credits to try any feature
+3. Open the Design Agent to describe what you need, or go directly to the Generate tab
+4. Explore the Workflow Builder to automate repetitive tasks
+5. Upgrade to a paid plan when you need more credits or premium models
+
+### Where can I find FlyPic?
+
+- **Website** — https://flypic.ai
+- **Studio** — https://flypic.ai/app
+- **Community** — https://flypic.ai/community
+
+---
+
+## Frequently Asked Questions
+
+### Is FlyPic free to use?
+Yes. The free tier includes 50 credits per month with access to budget AI models and all core features.
+
+### Can I use FlyPic-generated content commercially?
+Yes. All paid plans include commercial usage rights for generated content.
+
+### Does FlyPic store my generations?
+Yes. All generations are saved to your account history and can be organized into projects. You can download or delete them at any time.
+
+### Can I cancel my subscription?
+Yes. Subscriptions can be canceled at any time through the billing portal. Your existing credits remain available until used.
+
+### What happens if I run out of credits?
+You can upgrade your plan for more monthly credits. Credits refresh each billing cycle.
+
+### Does FlyPic support team collaboration?
+The Studio plan ($149/month) includes team collaboration features and white-label exports.
+
+### Can I build automated content pipelines?
+Yes. The Visual Workflow Builder lets you create automated multi-step pipelines with 50+ node types, and scheduled workflows run on CRON-based intervals for fully hands-off content production.

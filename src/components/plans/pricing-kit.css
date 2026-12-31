@@ -1,0 +1,256 @@
+/*
+ * Pricing kit — shared surfaces for every pricing / upgrade UI.
+ *
+ * Colours live here (not in Tailwind colour utilities) because the studio's
+ * light theme rewrites `.text-white` / `.bg-white/x` globally, which would
+ * turn white-on-violet CTAs dark. Every class below has an explicit light
+ * variant under [data-theme-mode="light"].
+ */
+
+.fp-kit {
+  --fp-text: #f5f3ff;
+  --fp-text-2: rgba(237, 233, 254, 0.72);
+  --fp-muted: rgba(196, 190, 220, 0.55);
+  --fp-line: rgba(255, 255, 255, 0.07);
+  --fp-line-2: rgba(255, 255, 255, 0.12);
+  --fp-card: linear-gradient(180deg, rgba(24, 20, 38, 0.82), rgba(10, 9, 17, 0.92));
+  --fp-card-hi: linear-gradient(180deg, rgba(40, 26, 72, 0.92), rgba(14, 10, 26, 0.96));
+  --fp-chip: rgba(255, 255, 255, 0.045);
+  --fp-accent: #a78bfa;
+  --fp-ok: #34d399;
+  --fp-pain: #fda4af;
+  --fp-dash: rgba(255, 255, 255, 0.22);
+  --fp-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.85);
+  color: var(--fp-text);
+}
+
+[data-theme-mode="light"] .fp-kit {
+  --fp-text: #140f24;
+  --fp-text-2: #3f3a55;
+  --fp-muted: #6b6685;
+  --fp-line: rgba(20, 15, 36, 0.08);
+  --fp-line-2: rgba(20, 15, 36, 0.14);
+  --fp-card: linear-gradient(180deg, #ffffff, #faf8ff);
+  --fp-card-hi: linear-gradient(180deg, #f6f1ff, #ffffff);
+  --fp-chip: rgba(109, 40, 217, 0.05);
+  --fp-accent: #7c3aed;
+  --fp-ok: #059669;
+  --fp-pain: #be123c;
+  --fp-dash: rgba(20, 15, 36, 0.25);
+  --fp-shadow: 0 18px 40px -22px rgba(76, 29, 149, 0.35);
+}
+
+.fp-text { color: var(--fp-text); }
+.fp-text-2 { color: var(--fp-text-2); }
+.fp-muted { color: var(--fp-muted); }
+.fp-accent { color: var(--fp-accent); }
+.fp-ok { color: var(--fp-ok); }
+.fp-pain { color: var(--fp-pain); }
+.fp-dash { color: var(--fp-dash); }
+.fp-line { border-color: var(--fp-line); }
+
+.fp-gradient-text {
+  background: linear-gradient(90deg, #c4b5fd, #f0abfc 55%, #f9a8d4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme-mode="light"] .fp-gradient-text {
+  background: linear-gradient(90deg, #6d28d9, #a21caf 55%, #be185d);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ── Cards ─────────────────────────────────────────────────────── */
+
+.fp-card {
+  position: relative;
+  background: var(--fp-card);
+  border: 1px solid var(--fp-line);
+  box-shadow: var(--fp-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s, box-shadow 0.35s;
+}
+.fp-card:hover {
+  border-color: var(--fp-line-2);
+  transform: translateY(-3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp-card, .fp-card:hover { transition: none; transform: none; }
+}
+
+/* Popular plan: gradient hairline ring + violet glow */
+.fp-card--popular {
+  background: var(--fp-card-hi);
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px rgba(167, 139, 250, 0.55),
+    0 30px 80px -30px rgba(139, 92, 246, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.fp-card--popular:hover {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px rgba(196, 181, 253, 0.85),
+    0 36px 90px -30px rgba(168, 85, 247, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+[data-theme-mode="light"] .fp-card--popular {
+  box-shadow: 0 0 0 1.5px rgba(124, 58, 237, 0.55), 0 24px 60px -28px rgba(124, 58, 237, 0.45);
+}
+
+.fp-card--current { box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45), var(--fp-shadow); }
+
+.fp-badge-popular {
+  background: linear-gradient(90deg, #7c3aed, #c026d3, #db2777);
+  color: #fff;
+  box-shadow: 0 8px 24px -8px rgba(192, 38, 211, 0.7);
+}
+
+.fp-chip {
+  background: var(--fp-chip);
+  border: 1px solid var(--fp-line);
+}
+
+.fp-pain-chip {
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(244, 63, 94, 0.18);
+}
+[data-theme-mode="light"] .fp-pain-chip {
+  background: rgba(225, 29, 72, 0.06);
+  border-color: rgba(225, 29, 72, 0.16);
+}
+
+.fp-icon-tile {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(217, 70, 239, 0.12));
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  color: #ddd6fe;
+}
+[data-theme-mode="light"] .fp-icon-tile { color: #6d28d9; }
+
+/* ── Buttons ───────────────────────────────────────────────────── */
+
+.fp-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  transition: transform 0.2s, box-shadow 0.3s, background-color 0.2s, opacity 0.2s;
+}
+.fp-btn:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 2px; }
+.fp-btn:active:not(:disabled) { transform: scale(0.98); }
+.fp-btn:disabled { cursor: default; }
+
+.fp-btn--primary {
+  color: #fff;
+  background: linear-gradient(135deg, #7c3aed, #9333ea 50%, #c026d3);
+  box-shadow: 0 10px 30px -10px rgba(147, 51, 234, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.fp-btn--primary:hover:not(:disabled) {
+  box-shadow: 0 14px 40px -10px rgba(192, 38, 211, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+.fp-btn--primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.22) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.8s ease;
+}
+.fp-btn--primary:hover::after { transform: translateX(120%); }
+
+.fp-btn--secondary {
+  color: var(--fp-text);
+  background: var(--fp-chip);
+  border: 1px solid var(--fp-line-2);
+}
+.fp-btn--secondary:hover:not(:disabled) {
+  border-color: rgba(167, 139, 250, 0.5);
+  background: rgba(139, 92, 246, 0.12);
+}
+
+.fp-btn--current {
+  color: var(--fp-ok);
+  background: rgba(52, 211, 153, 0.08);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+}
+
+.fp-btn--ghost { color: var(--fp-muted); background: transparent; border: 1px solid var(--fp-line); }
+
+.fp-btn--light {
+  color: #0c0a14;
+  background: #fff;
+  box-shadow: 0 10px 30px -14px rgba(255, 255, 255, 0.6);
+}
+.fp-btn--light:hover:not(:disabled) { transform: translateY(-1px); }
+[data-theme-mode="light"] .fp-btn--light { color: #fff; background: #140f24; }
+
+/* ── Modal surface ─────────────────────────────────────────────── */
+
+.fp-backdrop { background: rgba(4, 3, 10, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+[data-theme-mode="light"] .fp-backdrop { background: rgba(30, 20, 60, 0.35); }
+
+.fp-sheet {
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(139, 92, 246, 0.18), transparent 60%),
+    linear-gradient(180deg, rgba(16, 13, 28, 0.985), rgba(7, 6, 13, 0.995));
+  border: 1px solid rgba(167, 139, 250, 0.16);
+  box-shadow: 0 40px 120px -30px rgba(0, 0, 0, 0.9), 0 0 120px -50px rgba(139, 92, 246, 0.45);
+}
+[data-theme-mode="light"] .fp-sheet {
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(139, 92, 246, 0.12), transparent 60%),
+    #ffffff;
+  border-color: rgba(124, 58, 237, 0.16);
+  box-shadow: 0 40px 100px -30px rgba(46, 16, 101, 0.4);
+}
+
+.fp-close {
+  color: var(--fp-muted);
+  background: var(--fp-chip);
+  border: 1px solid var(--fp-line);
+  transition: color 0.2s, background-color 0.2s;
+}
+.fp-close:hover { color: var(--fp-text); }
+.fp-close:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 2px; }
+
+/* ── Comparison table ──────────────────────────────────────────── */
+
+/* Opaque: rows scroll underneath when the header is sticky. */
+.fp-table-head { background: #100d1c; }
+[data-theme-mode="light"] .fp-table-head { background: #ffffff; }
+
+.fp-col-pro { background: rgba(139, 92, 246, 0.07); }
+[data-theme-mode="light"] .fp-col-pro { background: rgba(124, 58, 237, 0.05); }
+
+.fp-row:hover { background: rgba(255, 255, 255, 0.02); }
+[data-theme-mode="light"] .fp-row:hover { background: rgba(20, 15, 36, 0.02); }
+
+.fp-check {
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--fp-ok);
+}
+.fp-check--pro {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(217, 70, 239, 0.25));
+  color: #ede9fe;
+}
+[data-theme-mode="light"] .fp-check--pro { color: #6d28d9; background: rgba(124, 58, 237, 0.12); }
+
+.fp-details > summary { list-style: none; cursor: pointer; }
+.fp-details > summary::-webkit-details-marker { display: none; }
+.fp-details[open] .fp-chevron { transform: rotate(180deg); }
+.fp-chevron { transition: transform 0.25s; }
+
+/* Free-images pill (FreeImagesCounter) — its violet/rose-on-tint text is unreadable on light surfaces. */
+[data-theme-mode="light"] [data-testid="free-images-counter"].text-violet-200 { color: #5b21b6; }
+[data-theme-mode="light"] [data-testid="free-images-counter"].text-rose-300 { color: #be123c; }
+
+/* Plain glass panels on pricing pages (e.g. Manage Subscription) — give them a visible card in light mode. */
+[data-theme-mode="light"] .fp-panel {
+  background: #ffffff;
+  border-color: rgba(20, 15, 36, 0.1);
+  box-shadow: 0 10px 30px -18px rgba(76, 29, 149, 0.3);
+}

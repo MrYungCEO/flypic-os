@@ -1,0 +1,63 @@
+import { SignIn } from "@clerk/nextjs";
+import { FlyPicLogo } from "@/components/ui/FlyPicLogo";
+
+/** Only same-origin OAuth consent URLs may override the post-sign-in destination. */
+function safeRedirect(value: string | string[] | undefined): string {
+    const v = Array.isArray(value) ? value[0] : value;
+    return v && v.startsWith('/oauth/authorize?') && !v.startsWith('//') ? v : '/app';
+}
+
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+    const after = safeRedirect((await searchParams).redirect_url);
+    return (
+        <div className="flex h-screen w-full items-center justify-center bg-[#08080c] relative overflow-hidden">
+            {/* Background effects */}
+            <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-violet-600/10 rounded-full blur-[150px]" />
+            <div className="absolute bottom-[-15%] right-[-10%] w-[40%] h-[40%] bg-purple-600/8 rounded-full blur-[120px]" />
+            <div className="absolute inset-0 opacity-[0.02]" style={{
+                backgroundImage: `radial-gradient(circle, rgba(255,255,255,0.6) 1px, transparent 1px)`,
+                backgroundSize: '12px 12px',
+            }} />
+
+            {/* Logo + Card */}
+            <div className="relative z-10 flex flex-col items-center">
+                {/* Logo */}
+                <div className="mb-8">
+                    <FlyPicLogo size={56} gradient="from-violet-500 to-purple-600" />
+                </div>
+
+                {/* Clerk card */}
+                <div className="relative rounded-3xl overflow-hidden border border-white/[0.08] shadow-[0_0_60px_-15px_rgba(139,92,246,0.15)]" style={{ background: 'linear-gradient(165deg, rgba(15,12,25,0.97), rgba(8,6,14,0.98))' }}>
+                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/30 to-transparent" />
+                    <SignIn
+                        forceRedirectUrl={after}
+                        signUpForceRedirectUrl={after}
+                        appearance={{
+                            elements: {
+                                rootBox: 'w-full',
+                                card: 'bg-transparent shadow-none rounded-none border-none',
+                                headerTitle: 'text-white text-xl font-bold',
+                                headerSubtitle: 'text-neutral-400',
+                                socialButtonsBlockButton: 'bg-white/[0.06] border-white/[0.08] text-white hover:bg-white/[0.12] rounded-xl transition-all',
+                                socialButtonsBlockButton__google: 'bg-white/[0.1] border-violet-500/30 text-white hover:bg-white/[0.15] rounded-xl transition-all py-3 shadow-lg shadow-violet-500/10 ring-1 ring-violet-500/20',
+                                socialButtonsBlockButtonText: 'text-sm font-medium text-neutral-200',
+                                socialButtonsBlockButtonText__google: 'text-sm font-bold text-white',
+                                formButtonPrimary: 'bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 rounded-xl text-sm font-bold shadow-lg shadow-violet-600/20',
+                                formFieldInput: 'bg-white/[0.05] border-white/[0.08] text-white rounded-xl focus:border-violet-500/50 focus:ring-1 focus:ring-violet-500/20',
+                                formFieldLabel: 'text-neutral-400 text-xs font-medium',
+                                footerActionLink: 'text-violet-400 hover:text-violet-300 font-medium',
+                                identityPreviewEditButton: 'text-violet-400',
+                                dividerLine: 'bg-white/[0.06]',
+                                dividerText: 'text-neutral-500 text-xs',
+                                formFieldAction: 'text-violet-400 hover:text-violet-300 text-xs',
+                                footerAction: 'text-neutral-500',
+                                footerActionText: 'text-neutral-500',
+                            },
+                        }}
+                    />
+                    <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-purple-500/15 to-transparent" />
+                </div>
+            </div>
+        </div>
+    );
+}

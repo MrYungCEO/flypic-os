@@ -1,0 +1,21 @@
+{
+  "name": "flypic-desktop",
+  "productName": "FlyPic",
+  "version": "0.1.0-beta.2",
+  "license": "Apache-2.0",
+  "private": true,
+  "description": "FlyPic desktop — AI images and video on your own computer",
+  "author": "Kingly Intelligence Systems, LLC <support@flypic.ai>",
+  "homepage": "https://flypic.ai",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  }
+}
