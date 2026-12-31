@@ -1,0 +1,39 @@
+name: Bug Report
+description: Report a bug in FlyPic Desktop or Web Studio
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - Desktop App (Linux AppImage / .deb)
+        - Desktop App (Windows .exe)
+        - Desktop App (macOS .dmg)
+        - Web Studio (Self-Hosted Next.js)
+        - Local GPU Worker / ComfyUI
+        - MCP / API / Suite Handoff
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Launch FlyPic Desktop
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment & Logs
+      placeholder: "OS, GPU/VRAM (if local model), Node version, relevant console logs (no API keys!)"

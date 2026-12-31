@@ -1,0 +1,27 @@
+name: Feature Request
+description: Suggest a model provider, workflow node, desktop improvement, or integration
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Local Models / GPU Worker
+        - BYOK Model Provider
+        - Visual Workflows & Storyboards
+        - Desktop App / Auto-Updater
+        - MCP / InfiniBot / RoboVoice Integration
